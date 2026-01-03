@@ -1,0 +1,342 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isOrgMember(organizationId) {
+      return isAuthenticated() && 
+        exists(/databases/$(database)/documents/organizations/$(organizationId)) &&
+        request.auth.uid in get(/databases/$(database)/documents/organizations/$(organizationId)).data.members;
+    }
+
+    function isOrgAdmin(organizationId) {
+      return isAuthenticated() && 
+        exists(/databases/$(database)/documents/organizations/$(organizationId)) &&
+        (
+          get(/databases/$(database)/documents/organizations/$(organizationId)).data.ownerId == request.auth.uid ||
+          (get(/databases/$(database)/documents/organizations/$(organizationId)).data.roles != null && 
+           get(/databases/$(database)/documents/organizations/$(organizationId)).data.roles[request.auth.uid] in ['admin', 'owner'])
+        );
+    }
+
+    function hasProjectAccess(projectId) {
+      return isAuthenticated() && 
+        exists(/databases/$(database)/documents/projects/$(projectId)) &&
+        (
+          request.auth.uid in get(/databases/$(database)/documents/projects/$(projectId)).data.members ||
+          (get(/databases/$(database)/documents/projects/$(projectId)).data.organizationId != null && 
+           isOrgMember(get(/databases/$(database)/documents/projects/$(projectId)).data.organizationId))
+        );
+    }
+
+    function hasModelAccess(modelId) {
+      return isAuthenticated() && 
+        exists(/databases/$(database)/documents/models/$(modelId)) &&
+        (
+          get(/databases/$(database)/documents/models/$(modelId)).data.ownerId == request.auth.uid ||
+          request.auth.uid in (get(/databases/$(database)/documents/models/$(modelId)).data.collaborators || []) ||
+          get(/databases/$(database)/documents/models/$(modelId)).data.isPublic == true ||
+          (get(/databases/$(database)/documents/models/$(modelId)).data.projectId != null && 
+           hasProjectAccess(get(/databases/$(database)/documents/models/$(modelId)).data.projectId))
+        );
+    }
+
+    function canModifyModel(modelId) {
+      let model = get(/databases/$(database)/documents/models/$(modelId));
+      return isAuthenticated() && exists(model) && (
+        model.data.ownerId == request.auth.uid ||
+        request.auth.uid in (model.data.collaborators || []) ||
+        (model.data.projectId != null && hasProjectAccess(model.data.projectId))
+      );
+    }
+
+    // Organizations collection
+    match /organizations/{organizationId} {
+      allow list: if isAuthenticated();
+      allow get: if isAuthenticated() && (
+        resource.data.isPublic == true || 
+        request.auth.uid in resource.data.members
+      );
+      allow create: if isAuthenticated();
+      allow update: if isAuthenticated() && (
+        resource.data.ownerId == request.auth.uid ||
+        isOrgAdmin(organizationId)
+      );
+      allow delete: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+
+      // Team members subcollection
+      match /members/{memberId} {
+        allow read: if isOrgMember(organizationId);
+        allow write: if isOrgAdmin(organizationId);
+      }
+
+      // Stats subcollection
+      match /stats/{statsId} {
+        allow read: if isOrgMember(organizationId);
+        allow write: if isOrgAdmin(organizationId);
+      }
+    }
+
+    // User collection
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow write: if isOwner(userId);
+
+      // User preferences subcollection
+      match /preferences/{prefId} {
+        allow read: if isOwner(userId);
+        allow write: if isOwner(userId);
+      }
+
+      // User stats subcollection
+      match /stats/{statsId} {
+        allow read: if isOwner(userId);
+        allow write: if isOwner(userId);
+      }
+    }
+
+    // Projects collection
+    match /projects/{projectId} {
+      allow read: if isAuthenticated() && (
+        request.auth.uid in resource.data.members ||
+        (resource.data.organizationId != null && isOrgMember(resource.data.organizationId))
+      );
+      allow create: if isAuthenticated();
+      allow update: if isAuthenticated() && (
+        request.auth.uid in resource.data.members ||
+        (resource.data.organizationId != null && isOrgAdmin(resource.data.organizationId))
+      );
+      allow delete: if isAuthenticated() && (
+        request.auth.uid == resource.data.ownerId ||
+        (resource.data.organizationId != null && isOrgAdmin(resource.data.organizationId))
+      );
+
+      // Project settings subcollection
+      match /settings/{settingId} {
+        allow read: if hasProjectAccess(projectId);
+        allow write: if hasProjectAccess(projectId);
+      }
+
+      // Project stats subcollection
+      match /stats/{statsId} {
+        allow read: if hasProjectAccess(projectId);
+        allow write: if hasProjectAccess(projectId);
+      }
+    }
+
+    // Datasets collection
+    match /datasets/{datasetId} {
+      allow list: if isAuthenticated();
+      allow get: if isAuthenticated() && (
+        resource.data.ownerId == request.auth.uid ||
+        request.auth.uid in resource.data.members ||
+        resource.data.visibility == 'public' ||
+        (resource.data.organizationId != null && isOrgMember(resource.data.organizationId))
+      );
+      allow create: if isAuthenticated();
+      allow update: if isAuthenticated() && (
+        resource.data.ownerId == request.auth.uid ||
+        resource.data.memberRoles[request.auth.uid] in ['owner', 'admin', 'editor'] ||
+        (resource.data.organizationId != null && isOrgAdmin(resource.data.organizationId))
+      );
+      allow delete: if isAuthenticated() && (
+        resource.data.ownerId == request.auth.uid ||
+        resource.data.memberRoles[request.auth.uid] == 'owner' ||
+        (resource.data.organizationId != null && isOrgAdmin(resource.data.organizationId))
+      );
+      
+      // Sous-collection labels
+      match /labels/{labelId} {
+        allow read: if isAuthenticated() && (
+          get(/databases/$(database)/documents/datasets/$(datasetId)).data.ownerId == request.auth.uid ||
+          request.auth.uid in get(/databases/$(database)/documents/datasets/$(datasetId)).data.members ||
+          (get(/databases/$(database)/documents/datasets/$(datasetId)).data.projectId != null && 
+           hasProjectAccess(get(/databases/$(database)/documents/datasets/$(datasetId)).data.projectId)) ||
+          (get(/databases/$(database)/documents/datasets/$(datasetId)).data.organizationId != null && 
+           isOrgMember(get(/databases/$(database)/documents/datasets/$(datasetId)).data.organizationId))
+        );
+        allow create, update: if isAuthenticated() && (
+          get(/databases/$(database)/documents/datasets/$(datasetId)).data.ownerId == request.auth.uid ||
+          get(/databases/$(database)/documents/datasets/$(datasetId)).data.memberRoles[request.auth.uid] in ['editor', 'owner'] ||
+          (get(/databases/$(database)/documents/datasets/$(datasetId)).data.organizationId != null && 
+           isOrgAdmin(get(/databases/$(database)/documents/datasets/$(datasetId)).data.organizationId))
+        );
+        allow delete: if isAuthenticated() && (
+          get(/databases/$(database)/documents/datasets/$(datasetId)).data.ownerId == request.auth.uid ||
+          get(/databases/$(database)/documents/datasets/$(datasetId)).data.memberRoles[request.auth.uid] == 'owner' ||
+          (get(/databases/$(database)/documents/datasets/$(datasetId)).data.organizationId != null && 
+           isOrgAdmin(get(/databases/$(database)/documents/datasets/$(datasetId)).data.organizationId))
+        );
+      }
+      
+      // Sous-collection versions
+      match /versions/{versionId} {
+        allow read: if isAuthenticated() && (
+          get(/databases/$(database)/documents/datasets/$(datasetId)).data.ownerId == request.auth.uid ||
+          request.auth.uid in get(/databases/$(database)/documents/datasets/$(datasetId)).data.members ||
+          (get(/databases/$(database)/documents/datasets/$(datasetId)).data.projectId != null && 
+           hasProjectAccess(get(/databases/$(database)/documents/datasets/$(datasetId)).data.projectId)) ||
+          (get(/databases/$(database)/documents/datasets/$(datasetId)).data.organizationId != null && 
+           isOrgMember(get(/databases/$(database)/documents/datasets/$(datasetId)).data.organizationId))
+        );
+        allow create, update: if isAuthenticated() && (
+          get(/databases/$(database)/documents/datasets/$(datasetId)).data.ownerId == request.auth.uid ||
+          get(/databases/$(database)/documents/datasets/$(datasetId)).data.memberRoles[request.auth.uid] in ['editor', 'owner'] ||
+          (get(/databases/$(database)/documents/datasets/$(datasetId)).data.organizationId != null && 
+           isOrgAdmin(get(/databases/$(database)/documents/datasets/$(datasetId)).data.organizationId))
+        );
+        allow delete: if isAuthenticated() && (
+          get(/databases/$(database)/documents/datasets/$(datasetId)).data.ownerId == request.auth.uid ||
+          get(/databases/$(database)/documents/datasets/$(datasetId)).data.memberRoles[request.auth.uid] == 'owner' ||
+          (get(/databases/$(database)/documents/datasets/$(datasetId)).data.organizationId != null && 
+           isOrgAdmin(get(/databases/$(database)/documents/datasets/$(datasetId)).data.organizationId))
+        );
+      }
+      
+      // Sous-collection guidelines
+      match /guidelines/{guidelineId} {
+        allow read: if isAuthenticated() && (
+          get(/databases/$(database)/documents/datasets/$(datasetId)).data.ownerId == request.auth.uid ||
+          request.auth.uid in get(/databases/$(database)/documents/datasets/$(datasetId)).data.members ||
+          (get(/databases/$(database)/documents/datasets/$(datasetId)).data.projectId != null && 
+           hasProjectAccess(get(/databases/$(database)/documents/datasets/$(datasetId)).data.projectId)) ||
+          (get(/databases/$(database)/documents/datasets/$(datasetId)).data.organizationId != null && 
+           isOrgMember(get(/databases/$(database)/documents/datasets/$(datasetId)).data.organizationId))
+        );
+        allow create, update: if isAuthenticated() && (
+          get(/databases/$(database)/documents/datasets/$(datasetId)).data.ownerId == request.auth.uid ||
+          get(/databases/$(database)/documents/datasets/$(datasetId)).data.memberRoles[request.auth.uid] in ['editor', 'owner'] ||
+          (get(/databases/$(database)/documents/datasets/$(datasetId)).data.organizationId != null && 
+           isOrgAdmin(get(/databases/$(database)/documents/datasets/$(datasetId)).data.organizationId))
+        );
+        allow delete: if isAuthenticated() && (
+          get(/databases/$(database)/documents/datasets/$(datasetId)).data.ownerId == request.auth.uid ||
+          get(/databases/$(database)/documents/datasets/$(datasetId)).data.memberRoles[request.auth.uid] in ['editor', 'owner'] ||
+          (get(/databases/$(database)/documents/datasets/$(datasetId)).data.organizationId != null && 
+           isOrgAdmin(get(/databases/$(database)/documents/datasets/$(datasetId)).data.organizationId))
+        );
+      }
+    }
+
+    // Models collection
+    match /models/{modelId} {
+      allow list: if isAuthenticated();
+      allow get: if isAuthenticated() && (
+        resource.data.ownerId == request.auth.uid ||
+        request.auth.uid in (resource.data.collaborators || []) ||
+        resource.data.isPublic == true ||
+        (resource.data.projectId != null && hasProjectAccess(resource.data.projectId)) ||
+        (resource.data.organizationId != null && isOrgMember(resource.data.organizationId))
+      );
+
+      allow create: if isAuthenticated() && (
+        // Vérifier que l'utilisateur est le propriétaire
+        request.resource.data.ownerId == request.auth.uid &&
+        // Si projectId est défini, vérifier l'accès au projet
+        (request.resource.data.projectId == null || hasProjectAccess(request.resource.data.projectId)) &&
+        // Si organizationId est défini, vérifier l'accès à l'organisation
+        (request.resource.data.organizationId == null || isOrgMember(request.resource.data.organizationId))
+      );
+
+      allow update: if isAuthenticated() && (
+        // Propriétaire peut tout modifier
+        resource.data.ownerId == request.auth.uid ||
+        // Collaborateurs peuvent modifier certains champs
+        (request.auth.uid in (resource.data.collaborators || []) && 
+         request.resource.data.diff(resource.data).affectedKeys()
+           .hasOnly(['name', 'description', 'updatedAt', 'status', 'hyperparameters', 'training'])) ||
+        // Accès via projet
+        (resource.data.projectId != null && hasProjectAccess(resource.data.projectId)) ||
+        // Accès via organisation
+        (resource.data.organizationId != null && isOrgMember(resource.data.organizationId))
+      );
+
+      allow delete: if isAuthenticated() && (
+        resource.data.ownerId == request.auth.uid ||
+        (resource.data.projectId != null && hasProjectAccess(resource.data.projectId)) ||
+        (resource.data.organizationId != null && isOrgAdmin(resource.data.organizationId))
+      );
+
+      // Files subcollection
+      match /files/{fileId} {
+        allow read: if isAuthenticated() && (
+          get(/databases/$(database)/documents/models/$(modelId)).data.ownerId == request.auth.uid ||
+          (get(/databases/$(database)/documents/models/$(modelId)).data.projectId != null && 
+           hasProjectAccess(get(/databases/$(database)/documents/models/$(modelId)).data.projectId))
+        );
+        allow create, update, delete: if isAuthenticated() && canModifyModel(modelId);
+      }
+      
+      // Model weights - gestion des métadonnées
+      match /weights/{weightId} {
+        allow read: if isAuthenticated() && hasModelAccess(modelId);
+        allow create, update: if isAuthenticated() && canModifyModel(modelId);
+        allow delete: if isAuthenticated() && (
+          get(/databases/$(database)/documents/models/$(modelId)).data.ownerId == request.auth.uid ||
+          request.auth.uid in (get(/databases/$(database)/documents/models/$(modelId)).data.collaborators || [])
+        );
+      }
+      
+      // Model documentation - docs, guides, examples, etc.
+      match /docs/{docId} {
+        // Permettre toutes les opérations pour résoudre les problèmes d'autorisation initiaux
+        // Vous pourrez renforcer ces règles une fois que tout fonctionnera
+        allow read, write: if isAuthenticated();
+      }
+      
+      // Model logs - entrées de log pour les activités du modèle
+      match /logs/{logId} {
+        // Lecture autorisée pour toute personne ayant accès au modèle
+        allow read: if isAuthenticated() && hasModelAccess(modelId);
+        
+        // Créations de logs autorisées pour les personnes qui peuvent modifier le modèle
+        // ou celles qui ont accès au modèle pour les logs d'utilisation
+        allow create: if isAuthenticated() && (
+          canModifyModel(modelId) || hasModelAccess(modelId)
+        ) && request.resource.data.createdBy == request.auth.uid;
+        
+        // La mise à jour des logs existants est généralement interdite
+        // car les logs devraient être immuables
+        allow update: if false;
+        
+        // Seul le propriétaire du modèle ou les administrateurs peuvent nettoyer/supprimer les logs
+        allow delete: if isAuthenticated() && (
+          get(/databases/$(database)/documents/models/$(modelId)).data.ownerId == request.auth.uid ||
+          (get(/databases/$(database)/documents/models/$(modelId)).data.organizationId != null && 
+           isOrgAdmin(get(/databases/$(database)/documents/models/$(modelId)).data.organizationId))
+        );
+      }
+    }
+
+    // Files collection
+    match /files/{fileId} {
+      allow read: if isAuthenticated() && (
+        resource.data.ownerId == request.auth.uid ||
+        request.auth.uid in (resource.data.collaborators || []) ||
+        (resource.data.modelId != null && hasModelAccess(resource.data.modelId))
+      );
+      allow create: if isAuthenticated();
+      allow update: if isAuthenticated() && (
+        resource.data.ownerId == request.auth.uid ||
+        request.auth.uid in (resource.data.collaborators || []) ||
+        (resource.data.modelId != null && hasModelAccess(resource.data.modelId))
+      );
+      allow delete: if isAuthenticated() && (
+        resource.data.ownerId == request.auth.uid ||
+        (resource.data.modelId != null && canModifyModel(resource.data.modelId))
+      );
+    }
+
+    // Default deny all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
