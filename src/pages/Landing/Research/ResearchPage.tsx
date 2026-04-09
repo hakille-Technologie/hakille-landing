@@ -2,19 +2,20 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
-import { 
-  ArrowRight, 
-  BookOpen, 
-  BrainCircuit, 
-  Braces, 
-  FileText, 
-  FlaskConical, 
-  Layers, 
-  LineChart, 
-  Network, 
-  Trophy, 
-  Users2 
+import {
+  ArrowRight,
+  BookOpen,
+  BrainCircuit,
+  Braces,
+  FileText,
+  FlaskConical,
+  Layers,
+  LineChart,
+  Network,
+  Trophy,
+  Users2
 } from 'lucide-react';
+import { NeuralNetworkVisual, FloatingParticles } from '@/components/Common/AnimatedVisuals';
 
 // Animations
 const fadeInUp = {
@@ -153,11 +154,13 @@ const ResearchPage = () => {
   return (
     <div className="flex flex-col">
       <main>
-          {/* Hero section */}
-          <section className="py-24 bg-gradient-to-b from-background via-background to-muted/10">
-            <div className="container px-4 mx-auto">
+        {/* Hero section */}
+        <section className="py-24 bg-gradient-to-b from-background via-background to-muted/10 relative overflow-hidden">
+          <FloatingParticles count={10} />
+          <div className="container px-4 mx-auto relative z-10">
+            <div className="grid md:grid-cols-2 gap-12 items-center">
               <motion.div
-                className="max-w-4xl mx-auto text-center"
+                className="text-center md:text-left"
                 initial="initial"
                 animate="animate"
                 variants={fadeInUp}
@@ -170,10 +173,10 @@ const ResearchPage = () => {
                 <h1 className="text-4xl md:text-6xl font-bold mb-6 tracking-tight">
                   Recherche en IA
                 </h1>
-                <p className="text-lg md:text-xl text-muted-foreground mb-8 max-w-2xl mx-auto">
+                <p className="text-lg md:text-xl text-muted-foreground mb-8 max-w-2xl">
                   Nous nous intéressons à la recherche fondamentale en intelligence artificielle. Aucune publication n'est encore disponible pour le moment.
                 </p>
-                <div className="flex flex-wrap justify-center gap-4">
+                <div className="flex flex-wrap justify-center md:justify-start gap-4">
                   <Button size="lg" asChild>
                     <Link to="/contact">
                       Nous contacter
@@ -182,221 +185,239 @@ const ResearchPage = () => {
                   </Button>
                 </div>
               </motion.div>
-            </div>
-          </section>
 
-          {/* Innovations section */}
-          <section className="py-24 bg-muted/5">
-            <div className="container px-4 mx-auto">
+              {/* Neural Network Visual */}
               <motion.div
-                className="text-center max-w-3xl mx-auto mb-16"
+                className="hidden md:block"
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: 0.3, duration: 0.8 }}
+              >
+                <div className="relative rounded-2xl overflow-hidden shadow-2xl shadow-primary/20">
+                  <img
+                    src="/images/hero-ai-brain.png"
+                    alt="Recherche en Intelligence Artificielle"
+                    className="w-full h-auto rounded-2xl"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-background/40 via-transparent to-transparent rounded-2xl" />
+                </div>
+              </motion.div>
+            </div>
+          </div>
+        </section>
+
+        {/* Innovations section */}
+        <section className="py-24 bg-muted/5">
+          <div className="container px-4 mx-auto">
+            <motion.div
+              className="text-center max-w-3xl mx-auto mb-16"
+              variants={fadeInUp}
+              initial="initial"
+              whileInView="animate"
+              transition={transitionProps}
+              viewport={{ once: true }}
+            >
+              <h2 className="text-3xl md:text-4xl font-bold mb-6">Domaines d'intérêt</h2>
+              <p className="text-muted-foreground text-lg">
+                Voici les domaines de recherche en IA qui nous intéressent et que nous suivons de près dans la littérature scientifique.
+              </p>
+            </motion.div>
+
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 mt-16">
+              {/* Innovation 1 */}
+              <motion.div
                 variants={fadeInUp}
                 initial="initial"
                 whileInView="animate"
-                transition={transitionProps}
+                transition={{ ...transitionProps, delay: 0.1 }}
                 viewport={{ once: true }}
+                className="group"
               >
-                <h2 className="text-3xl md:text-4xl font-bold mb-6">Domaines d'intérêt</h2>
-                <p className="text-muted-foreground text-lg">
-                  Voici les domaines de recherche en IA qui nous intéressent et que nous suivons de près dans la littérature scientifique.
-                </p>
+                <div className="h-full p-6 rounded-xl bg-background/80 backdrop-blur-sm border hover:shadow-lg transition-all duration-300">
+                  <div className="w-12 h-12 rounded-lg bg-primary/10 text-primary flex items-center justify-center mb-4">
+                    <Network className="w-6 h-6" />
+                  </div>
+                  <h3 className="text-xl font-semibold mb-2">Mécanismes d'attention</h3>
+                  <p className="text-muted-foreground">
+                    Les mécanismes d'attention et leurs alternatives efficaces comme les SSM (Structured State Space Models) pour traiter de longues séquences.
+                  </p>
+                </div>
               </motion.div>
 
-              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 mt-16">
-                {/* Innovation 1 */}
-                <motion.div
-                  variants={fadeInUp}
-                  initial="initial"
-                  whileInView="animate"
-                  transition={{ ...transitionProps, delay: 0.1 }}
-                  viewport={{ once: true }}
-                  className="group"
-                >
-                  <div className="h-full p-6 rounded-xl bg-background/80 backdrop-blur-sm border hover:shadow-lg transition-all duration-300">
-                    <div className="w-12 h-12 rounded-lg bg-primary/10 text-primary flex items-center justify-center mb-4">
-                      <Network className="w-6 h-6" />
-                    </div>
-                    <h3 className="text-xl font-semibold mb-2">Mécanismes d'attention</h3>
-                    <p className="text-muted-foreground">
-                      Les mécanismes d'attention et leurs alternatives efficaces comme les SSM (Structured State Space Models) pour traiter de longues séquences.
-                    </p>
-                  </div>
-                </motion.div>
-
-                {/* Innovation 2 */}
-                <motion.div
-                  variants={fadeInUp}
-                  initial="initial"
-                  whileInView="animate"
-                  transition={{ ...transitionProps, delay: 0.2 }}
-                  viewport={{ once: true }}
-                  className="group"
-                >
-                  <div className="h-full p-6 rounded-xl bg-background/80 backdrop-blur-sm border hover:shadow-lg transition-all duration-300">
-                    <div className="w-12 h-12 rounded-lg bg-blue-500/10 text-blue-500 flex items-center justify-center mb-4">
-                      <Layers className="w-6 h-6" />
-                    </div>
-                    <h3 className="text-xl font-semibold mb-2">Systèmes de mémoire</h3>
-                    <p className="text-muted-foreground">
-                      Les systèmes de mémoire pour permettre aux modèles de retenir des informations sur de longues séquences et contextes.
-                    </p>
-                  </div>
-                </motion.div>
-
-                {/* Innovation 3 */}
-                <motion.div
-                  variants={fadeInUp}
-                  initial="initial"
-                  whileInView="animate"
-                  transition={{ ...transitionProps, delay: 0.3 }}
-                  viewport={{ once: true }}
-                  className="group"
-                >
-                  <div className="h-full p-6 rounded-xl bg-background/80 backdrop-blur-sm border hover:shadow-lg transition-all duration-300">
-                    <div className="w-12 h-12 rounded-lg bg-amber-500/10 text-amber-500 flex items-center justify-center mb-4">
-                      <BrainCircuit className="w-6 h-6" />
-                    </div>
-                    <h3 className="text-xl font-semibold mb-2">Architectures multimodales</h3>
-                    <p className="text-muted-foreground">
-                      Les architectures capables de traiter et combiner plusieurs types de données (texte, image, audio, vidéo) de manière unifiée.
-                    </p>
-                  </div>
-                </motion.div>
-
-                {/* Innovation 4 */}
-                <motion.div
-                  variants={fadeInUp}
-                  initial="initial"
-                  whileInView="animate"
-                  transition={{ ...transitionProps, delay: 0.4 }}
-                  viewport={{ once: true }}
-                  className="group"
-                >
-                  <div className="h-full p-6 rounded-xl bg-background/80 backdrop-blur-sm border hover:shadow-lg transition-all duration-300">
-                    <div className="w-12 h-12 rounded-lg bg-green-500/10 text-green-500 flex items-center justify-center mb-4">
-                      <Users2 className="w-6 h-6" />
-                    </div>
-                    <h3 className="text-xl font-semibold mb-2">Mixture-of-Experts</h3>
-                    <p className="text-muted-foreground">
-                      Les architectures mixture-of-experts et les mécanismes de routage adaptatif pour optimiser l'utilisation des ressources computationnelles.
-                    </p>
-                  </div>
-                </motion.div>
-
-                {/* Innovation 5 */}
-                <motion.div
-                  variants={fadeInUp}
-                  initial="initial"
-                  whileInView="animate"
-                  transition={{ ...transitionProps, delay: 0.5 }}
-                  viewport={{ once: true }}
-                  className="group"
-                >
-                  <div className="h-full p-6 rounded-xl bg-background/80 backdrop-blur-sm border hover:shadow-lg transition-all duration-300">
-                    <div className="w-12 h-12 rounded-lg bg-purple-500/10 text-purple-500 flex items-center justify-center mb-4">
-                      <LineChart className="w-6 h-6" />
-                    </div>
-                    <h3 className="text-xl font-semibold mb-2">Apprentissage adaptatif</h3>
-                    <p className="text-muted-foreground">
-                      Les techniques d'apprentissage permettant aux modèles de s'adapter dynamiquement pendant l'inférence ou l'interaction.
-                    </p>
-                  </div>
-                </motion.div>
-
-                {/* Innovation 6 */}
-                <motion.div
-                  variants={fadeInUp}
-                  initial="initial"
-                  whileInView="animate"
-                  transition={{ ...transitionProps, delay: 0.6 }}
-                  viewport={{ once: true }}
-                  className="group"
-                >
-                  <div className="h-full p-6 rounded-xl bg-background/80 backdrop-blur-sm border hover:shadow-lg transition-all duration-300">
-                    <div className="w-12 h-12 rounded-lg bg-red-500/10 text-red-500 flex items-center justify-center mb-4">
-                      <Braces className="w-6 h-6" />
-                    </div>
-                    <h3 className="text-xl font-semibold mb-2">Efficacité computationnelle</h3>
-                    <p className="text-muted-foreground">
-                      Les approches pour optimiser l'utilisation des ressources et réduire le coût computationnel des modèles d'IA.
-                    </p>
-                  </div>
-                </motion.div>
-              </div>
-            </div>
-          </section>
-
-          {/* Recherches en cours */}
-          <section className="py-24 bg-primary/5">
-            <div className="container px-4 mx-auto">
+              {/* Innovation 2 */}
               <motion.div
-                className="text-center max-w-3xl mx-auto mb-16"
                 variants={fadeInUp}
                 initial="initial"
                 whileInView="animate"
-                transition={transitionProps}
+                transition={{ ...transitionProps, delay: 0.2 }}
                 viewport={{ once: true }}
+                className="group"
               >
-                <h2 className="text-3xl md:text-4xl font-bold mb-6">Thématiques de recherche</h2>
-                <p className="text-muted-foreground text-lg">
-                  Voici les thématiques de recherche en IA qui nous intéressent et que nous aimerions explorer à l'avenir.
-                </p>
+                <div className="h-full p-6 rounded-xl bg-background/80 backdrop-blur-sm border hover:shadow-lg transition-all duration-300">
+                  <div className="w-12 h-12 rounded-lg bg-blue-500/10 text-blue-500 flex items-center justify-center mb-4">
+                    <Layers className="w-6 h-6" />
+                  </div>
+                  <h3 className="text-xl font-semibold mb-2">Systèmes de mémoire</h3>
+                  <p className="text-muted-foreground">
+                    Les systèmes de mémoire pour permettre aux modèles de retenir des informations sur de longues séquences et contextes.
+                  </p>
+                </div>
               </motion.div>
 
-              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {ongoingResearch.map((research, i) => {
-                  const IconComponent = research.icon;
-                  return (
-                    <motion.div
-                      key={research.id}
-                      variants={fadeInUp}
-                      initial="initial"
-                      whileInView="animate"
-                      transition={{ ...transitionProps, delay: i * 0.1 }}
-                      viewport={{ once: true }}
-                      className="group"
-                    >
-                      <div className="h-full p-6 rounded-xl bg-background/80 backdrop-blur-sm border hover:shadow-lg transition-all duration-300">
-                        <div className={`w-12 h-12 rounded-lg ${research.colorClass} flex items-center justify-center mb-4`}>
-                          <IconComponent className="w-6 h-6" />
-                        </div>
-                        <h3 className="text-xl font-semibold mb-2">{research.title}</h3>
-                        <p className="text-muted-foreground mb-4">
-                          {research.description}
-                        </p>
+              {/* Innovation 3 */}
+              <motion.div
+                variants={fadeInUp}
+                initial="initial"
+                whileInView="animate"
+                transition={{ ...transitionProps, delay: 0.3 }}
+                viewport={{ once: true }}
+                className="group"
+              >
+                <div className="h-full p-6 rounded-xl bg-background/80 backdrop-blur-sm border hover:shadow-lg transition-all duration-300">
+                  <div className="w-12 h-12 rounded-lg bg-amber-500/10 text-amber-500 flex items-center justify-center mb-4">
+                    <BrainCircuit className="w-6 h-6" />
+                  </div>
+                  <h3 className="text-xl font-semibold mb-2">Architectures multimodales</h3>
+                  <p className="text-muted-foreground">
+                    Les architectures capables de traiter et combiner plusieurs types de données (texte, image, audio, vidéo) de manière unifiée.
+                  </p>
+                </div>
+              </motion.div>
+
+              {/* Innovation 4 */}
+              <motion.div
+                variants={fadeInUp}
+                initial="initial"
+                whileInView="animate"
+                transition={{ ...transitionProps, delay: 0.4 }}
+                viewport={{ once: true }}
+                className="group"
+              >
+                <div className="h-full p-6 rounded-xl bg-background/80 backdrop-blur-sm border hover:shadow-lg transition-all duration-300">
+                  <div className="w-12 h-12 rounded-lg bg-green-500/10 text-green-500 flex items-center justify-center mb-4">
+                    <Users2 className="w-6 h-6" />
+                  </div>
+                  <h3 className="text-xl font-semibold mb-2">Mixture-of-Experts</h3>
+                  <p className="text-muted-foreground">
+                    Les architectures mixture-of-experts et les mécanismes de routage adaptatif pour optimiser l'utilisation des ressources computationnelles.
+                  </p>
+                </div>
+              </motion.div>
+
+              {/* Innovation 5 */}
+              <motion.div
+                variants={fadeInUp}
+                initial="initial"
+                whileInView="animate"
+                transition={{ ...transitionProps, delay: 0.5 }}
+                viewport={{ once: true }}
+                className="group"
+              >
+                <div className="h-full p-6 rounded-xl bg-background/80 backdrop-blur-sm border hover:shadow-lg transition-all duration-300">
+                  <div className="w-12 h-12 rounded-lg bg-purple-500/10 text-purple-500 flex items-center justify-center mb-4">
+                    <LineChart className="w-6 h-6" />
+                  </div>
+                  <h3 className="text-xl font-semibold mb-2">Apprentissage adaptatif</h3>
+                  <p className="text-muted-foreground">
+                    Les techniques d'apprentissage permettant aux modèles de s'adapter dynamiquement pendant l'inférence ou l'interaction.
+                  </p>
+                </div>
+              </motion.div>
+
+              {/* Innovation 6 */}
+              <motion.div
+                variants={fadeInUp}
+                initial="initial"
+                whileInView="animate"
+                transition={{ ...transitionProps, delay: 0.6 }}
+                viewport={{ once: true }}
+                className="group"
+              >
+                <div className="h-full p-6 rounded-xl bg-background/80 backdrop-blur-sm border hover:shadow-lg transition-all duration-300">
+                  <div className="w-12 h-12 rounded-lg bg-red-500/10 text-red-500 flex items-center justify-center mb-4">
+                    <Braces className="w-6 h-6" />
+                  </div>
+                  <h3 className="text-xl font-semibold mb-2">Efficacité computationnelle</h3>
+                  <p className="text-muted-foreground">
+                    Les approches pour optimiser l'utilisation des ressources et réduire le coût computationnel des modèles d'IA.
+                  </p>
+                </div>
+              </motion.div>
+            </div>
+          </div>
+        </section>
+
+        {/* Recherches en cours */}
+        <section className="py-24 bg-primary/5">
+          <div className="container px-4 mx-auto">
+            <motion.div
+              className="text-center max-w-3xl mx-auto mb-16"
+              variants={fadeInUp}
+              initial="initial"
+              whileInView="animate"
+              transition={transitionProps}
+              viewport={{ once: true }}
+            >
+              <h2 className="text-3xl md:text-4xl font-bold mb-6">Thématiques de recherche</h2>
+              <p className="text-muted-foreground text-lg">
+                Voici les thématiques de recherche en IA qui nous intéressent et que nous aimerions explorer à l'avenir.
+              </p>
+            </motion.div>
+
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {ongoingResearch.map((research, i) => {
+                const IconComponent = research.icon;
+                return (
+                  <motion.div
+                    key={research.id}
+                    variants={fadeInUp}
+                    initial="initial"
+                    whileInView="animate"
+                    transition={{ ...transitionProps, delay: i * 0.1 }}
+                    viewport={{ once: true }}
+                    className="group"
+                  >
+                    <div className="h-full p-6 rounded-xl bg-background/80 backdrop-blur-sm border hover:shadow-lg transition-all duration-300">
+                      <div className={`w-12 h-12 rounded-lg ${research.colorClass} flex items-center justify-center mb-4`}>
+                        <IconComponent className="w-6 h-6" />
                       </div>
-                    </motion.div>
-                  );
-                })}
-              </div>
+                      <h3 className="text-xl font-semibold mb-2">{research.title}</h3>
+                      <p className="text-muted-foreground mb-4">
+                        {research.description}
+                      </p>
+                    </div>
+                  </motion.div>
+                );
+              })}
             </div>
-          </section>
+          </div>
+        </section>
 
-          {/* Call to Action */}
-          <section className="py-16 bg-muted/5 border-y">
-            <div className="container px-4 mx-auto">
-              <div className="text-center max-w-2xl mx-auto">
-                <h2 className="text-2xl md:text-3xl font-bold mb-4">Passionné par la recherche en IA ?</h2>
-                <p className="text-muted-foreground mb-8">
-                  Nous sommes une jeune entreprise qui s'intéresse à la recherche en intelligence artificielle. Contactez-nous pour en savoir plus.
-                </p>
-                <div className="flex flex-wrap justify-center gap-4">
-                  <Button size="lg" asChild>
-                    <Link to="/contact">
-                      Nous contacter
-                      <ArrowRight className="ml-2 h-4 w-4" />
-                    </Link>
-                  </Button>
-                  <Button variant="outline" size="lg" asChild>
-                    <Link to="/about">
-                      À propos de nous
-                    </Link>
-                  </Button>
-                </div>
+        {/* Call to Action */}
+        <section className="py-16 bg-muted/5 border-y">
+          <div className="container px-4 mx-auto">
+            <div className="text-center max-w-2xl mx-auto">
+              <h2 className="text-2xl md:text-3xl font-bold mb-4">Passionné par la recherche en IA ?</h2>
+              <p className="text-muted-foreground mb-8">
+                Nous sommes une jeune entreprise qui s'intéresse à la recherche en intelligence artificielle. Contactez-nous pour en savoir plus.
+              </p>
+              <div className="flex flex-wrap justify-center gap-4">
+                <Button size="lg" asChild>
+                  <Link to="/contact">
+                    Nous contacter
+                    <ArrowRight className="ml-2 h-4 w-4" />
+                  </Link>
+                </Button>
+                <Button variant="outline" size="lg" asChild>
+                  <Link to="/about">
+                    À propos de nous
+                  </Link>
+                </Button>
               </div>
             </div>
-          </section>
-        </main>
+          </div>
+        </section>
+      </main>
     </div>
   );
 };

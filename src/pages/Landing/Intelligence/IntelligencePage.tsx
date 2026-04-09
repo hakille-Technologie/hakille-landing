@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { ArrowRight, BrainCircuit, Cpu, Database, Fingerprint, FlaskConical, Layers, Network, Zap } from 'lucide-react';
+import { BrainCircuit as BrainCircuitVisual, FloatingParticles } from '@/components/Common/AnimatedVisuals';
 
 // Animations
 const fadeInUp = {
@@ -18,34 +19,54 @@ const transitionProps = {
 const IntelligencePage = () => {
   return (
     <div className="flex flex-col">
-      <main className="py-24 bg-gradient-to-b from-background via-background to-muted/10">
-        <div className="container px-4 mx-auto">
-          <motion.div
-            className="max-w-4xl mx-auto text-center"
-            initial="initial"
-            animate="animate"
-            variants={fadeInUp}
-            transition={transitionProps}
-          >
-            <div className="inline-flex items-center justify-center rounded-full bg-primary/10 text-primary px-4 py-1 mb-4">
-              <BrainCircuit className="w-4 h-4 mr-2" />
-              Hakille Intelligence
-            </div>
-            <h1 className="text-4xl md:text-6xl font-bold mb-6 tracking-tight">
-              Notre vision de l'intelligence artificielle
-            </h1>
-            <p className="text-lg md:text-xl text-muted-foreground mb-8 max-w-2xl mx-auto">
-              Nous travaillons à développer une IA capable de comprendre et de traiter différentes formes d'informations de manière unifiée et intelligente.
-            </p>
-            <div className="flex flex-wrap justify-center gap-4">
-              <Button size="lg" asChild>
-                <Link to="/contact">
-                  Discuter avec nous
-                  <ArrowRight className="ml-2 h-4 w-4" />
-                </Link>
-              </Button>
-            </div>
-          </motion.div>
+      <main className="py-24 bg-gradient-to-b from-background via-background to-muted/10 relative overflow-hidden">
+        <FloatingParticles count={12} />
+        <div className="container px-4 mx-auto relative z-10">
+          <div className="grid md:grid-cols-2 gap-12 items-center">
+            <motion.div
+              className="text-center md:text-left"
+              initial="initial"
+              animate="animate"
+              variants={fadeInUp}
+              transition={transitionProps}
+            >
+              <div className="inline-flex items-center justify-center rounded-full bg-primary/10 text-primary px-4 py-1 mb-4">
+                <BrainCircuit className="w-4 h-4 mr-2" />
+                Hakille Intelligence
+              </div>
+              <h1 className="text-4xl md:text-6xl font-bold mb-6 tracking-tight">
+                Notre vision de l'intelligence artificielle
+              </h1>
+              <p className="text-lg md:text-xl text-muted-foreground mb-8 max-w-2xl">
+                Nous travaillons à développer une IA capable de comprendre et de traiter différentes formes d'informations de manière unifiée et intelligente.
+              </p>
+              <div className="flex flex-wrap justify-center md:justify-start gap-4">
+                <Button size="lg" asChild>
+                  <Link to="/contact">
+                    Discuter avec nous
+                    <ArrowRight className="ml-2 h-4 w-4" />
+                  </Link>
+                </Button>
+              </div>
+            </motion.div>
+
+            {/* Animated Brain Circuit Visual */}
+            <motion.div
+              className="hidden md:block"
+              initial={{ opacity: 0, scale: 0.8 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ delay: 0.3, duration: 0.8 }}
+            >
+              <div className="relative rounded-2xl overflow-hidden shadow-2xl shadow-primary/20">
+                <img
+                  src="/images/hero-ai-brain.png"
+                  alt="Intelligence Artificielle - Cerveau IA"
+                  className="w-full h-auto rounded-2xl"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-background/40 via-transparent to-transparent rounded-2xl" />
+              </div>
+            </motion.div>
+          </div>
         </div>
       </main>
 

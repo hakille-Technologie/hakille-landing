@@ -1,129 +1,119 @@
-# AI Model Builder
+# Hakille Landing
 
-## Entraînement & Stockage
+Landing site for Hakille, built with Vite, React, TypeScript, and Tailwind CSS.
 
-### Fonctionnalités Principales
+## Overview
 
-#### Entraînement Flexible
-✅ Option d'entraînement local ou sur GPU cloud
-- Support pour l'entraînement sur machine locale
-- Intégration avec des services GPU cloud pour l'accélération
+This repository contains the public-facing Hakille website. It includes:
 
-#### Monitoring & Logs
-✅ Gestion des logs et de la progression en temps réel
-- Suivi détaillé de l'entraînement
-- Visualisation de la progression
-- Métriques en temps réel
+- a homepage focused on Hakille's AGI vision
+- dedicated pages for intelligence, applications, Africa, research, and AGI
+- company pages such as about, partners, publications, careers, and contact
+- model overview and case-study pages
+- legal pages for terms, privacy, and security
+- Vercel-ready SPA deployment configuration
 
-#### Persistance des Modèles
-✅ Sauvegarde des modèles pour réutilisation
-- Stockage sécurisé des modèles entraînés
-- Versioning des modèles
-- Export et import facilités
+## Tech Stack
 
-### Infrastructure Cloud
+- Vite
+- React 18
+- TypeScript
+- React Router
+- Tailwind CSS
+- Framer Motion
+- Firebase client SDK
 
-Support multi-cloud pour l'hébergement et le déploiement :
-- Amazon Web Services (AWS)
-- Google Cloud Platform (GCP)
-- Microsoft Azure
+## Requirements
 
-Ces services cloud permettent :
-- L'entraînement distribué
-- Le stockage évolutif
-- Le déploiement automatisé
+- Node.js 20+ recommended
+- npm
 
-## Déploiement avec Vercel
+## Local Development
 
-Pour déployer l'application sur Vercel, suivez ces étapes :
-
-1. **Installation de Vercel CLI** (si ce n'est pas déjà fait)
-```bash
-npm install -g vercel
-```
-
-2. **Connexion à votre compte Vercel**
-```bash
-vercel login
-```
-
-3. **Configuration des variables d'environnement**
-Assurez-vous d'avoir configuré toutes les variables d'environnement nécessaires dans votre projet Vercel :
-- VITE_FIREBASE_API_KEY
-- VITE_FIREBASE_AUTH_DOMAIN
-- VITE_FIREBASE_PROJECT_ID
-- VITE_FIREBASE_STORAGE_BUCKET
-- VITE_FIREBASE_MESSAGING_SENDER_ID
-- VITE_FIREBASE_APP_ID
-
-4. **Déploiement**
-
-Pour un déploiement de développement (preview) :
-```bash
-vercel
-```
-
-Pour un déploiement en production :
-```bash
-vercel --prod
-```
-
-L'application sera automatiquement déployée et vous recevrez l'URL de votre application.
-
-5. **Déploiements ultérieurs**
-Chaque fois que vous poussez des modifications sur la branche principale, Vercel déploiera automatiquement les mises à jour.
-
-Pour forcer un nouveau déploiement :
-```bash
-vercel deploy --prod
-```
-
-### Configuration du projet
-
-Le fichier `vercel.json` est déjà configuré avec les paramètres suivants :
-```json
-{
-  "buildCommand": "npm run build",
-  "devCommand": "npm run dev",
-  "outputDirectory": "dist",
-  "installCommand": "npm install",
-  "framework": "vite",
-  "rewrites": [
-    { "source": "/(.*)", "destination": "/" }
-  ]
-}
-```
-
-Cette configuration assure que :
-- L'application est correctement construite avec Vite
-- Les routes sont gérées correctement pour une SPA
-- Les commandes de build et d'installation sont appropriées
-
-## Docker Usage
-
-### Development
-
-Pour lancer l'application en mode développement avec Docker :
+Install dependencies:
 
 ```bash
-docker-compose up dev
+npm install
 ```
 
-L'application sera disponible sur http://localhost:5173
-
-### Production
-
-Pour construire et lancer l'application en production :
+Start the dev server:
 
 ```bash
-docker-compose up app
+npm run dev
 ```
 
-L'application sera disponible sur http://localhost:80
+Build for production:
 
-### Commandes utiles
+```bash
+npm run build
+```
 
-- Reconstruire les images : `docker-compose build`
-- Arrêter les conteneurs : `docker-compose down`
-- Voir les logs : `docker-compose logs -f`
-- Nettoyer les ressources : `docker-compose down -v --rmi all`
+Run lint checks:
+
+```bash
+npm run lint
+```
+
+## Environment Variables
+
+Copy `.env.example` to `.env` and set the values required by your environment.
+
+Firebase variables used by the app:
+
+- `VITE_FIREBASE_API_KEY`
+- `VITE_FIREBASE_AUTH_DOMAIN`
+- `VITE_FIREBASE_PROJECT_ID`
+- `VITE_FIREBASE_STORAGE_BUCKET`
+- `VITE_FIREBASE_MESSAGING_SENDER_ID`
+- `VITE_FIREBASE_APP_ID`
+
+Other variables present in `.env.example` can be kept if they are still used by your deployment workflow.
+
+## Project Structure
+
+```text
+src/
+  components/         Shared UI and common animated components
+  pages/Landing/      Public pages and landing-specific sections
+  routes/             Application route configuration
+  lib/                External service setup such as Firebase
+public/
+  images/             Static site imagery
+vercel.json           Vercel build and SPA rewrite config
+```
+
+## Deployment
+
+### GitHub
+
+This project is intended to be pushed to:
+
+- `https://github.com/hakille-Technologie/hakille-landing.git`
+
+Example push flow:
+
+```bash
+git branch -M main
+git push -u origin main
+```
+
+### Vercel
+
+The project already includes:
+
+- `vercel.json`
+- an existing local `.vercel/project.json` link
+- SPA rewrites to route all requests through `index.html`
+
+Production build settings:
+
+- install command: `npm install`
+- build command: `npm run build`
+- output directory: `dist`
+
+If the repository is connected to Vercel, pushes to the tracked branch can trigger deployments automatically.
+
+## Notes
+
+- The current app builds successfully with `npm run build`.
+- Keep `dist/` as generated build output only.

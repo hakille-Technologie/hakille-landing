@@ -2,17 +2,18 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
-import { 
-  ArrowRight, 
-  Blocks, 
-  BrainCircuit, 
-  Code, 
-  FileText, 
-  MessagesSquare, 
-  Puzzle, 
+import {
+  ArrowRight,
+  Blocks,
+  BrainCircuit,
+  Code,
+  FileText,
+  MessagesSquare,
+  Puzzle,
   Sparkles,
   Store
 } from 'lucide-react';
+import { NeuralNetworkVisual, FloatingParticles } from '@/components/Common/AnimatedVisuals';
 
 // Animations
 const fadeInUp = {
@@ -129,11 +130,13 @@ const ApplicationsPage = () => {
   return (
     <div className="flex flex-col">
       <main>
-          {/* Hero section */}
-          <section className="py-24 bg-gradient-to-b from-background via-background to-muted/10">
-            <div className="container px-4 mx-auto">
+        {/* Hero section */}
+        <section className="py-24 bg-gradient-to-b from-background via-background to-muted/10 relative overflow-hidden">
+          <FloatingParticles count={10} color="hsl(200, 70%, 50%)" />
+          <div className="container px-4 mx-auto relative z-10">
+            <div className="grid md:grid-cols-2 gap-12 items-center">
               <motion.div
-                className="max-w-4xl mx-auto text-center"
+                className="text-center md:text-left"
                 initial="initial"
                 animate="animate"
                 variants={fadeInUp}
@@ -146,10 +149,10 @@ const ApplicationsPage = () => {
                 <h1 className="text-4xl md:text-6xl font-bold mb-6 tracking-tight">
                   Nos Applications
                 </h1>
-                <p className="text-lg md:text-xl text-muted-foreground mb-8 max-w-2xl mx-auto">
+                <p className="text-lg md:text-xl text-muted-foreground mb-8 max-w-2xl">
                   Nous travaillons actuellement sur des applications web et mobile basées sur l'intelligence artificielle. Aucune application n'est encore disponible publiquement.
                 </p>
-                <div className="flex flex-wrap justify-center gap-4">
+                <div className="flex flex-wrap justify-center md:justify-start gap-4">
                   <Button size="lg" asChild>
                     <Link to="/contact">
                       Discuter de votre projet
@@ -158,108 +161,126 @@ const ApplicationsPage = () => {
                   </Button>
                 </div>
               </motion.div>
-            </div>
-          </section>
 
-          {/* Applications Domains */}
-          <section className="py-24 bg-muted/5">
-            <div className="container px-4 mx-auto">
+              {/* Applications Image */}
               <motion.div
-                className="text-center max-w-3xl mx-auto mb-16"
-                variants={fadeInUp}
-                initial="initial"
-                whileInView="animate"
-                transition={transitionProps}
-                viewport={{ once: true }}
+                className="hidden md:block"
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: 0.3, duration: 0.8 }}
               >
-                <h2 className="text-3xl md:text-4xl font-bold mb-6">Domaines d'application visés</h2>
-                <p className="text-muted-foreground text-lg">
-                  Voici les secteurs dans lesquels nous envisageons d'appliquer l'intelligence artificielle pour créer des solutions innovantes.
-                </p>
-              </motion.div>
-
-              <div className="grid md:grid-cols-2 gap-8 mt-16">
-                {[
-                  {
-                    title: "Santé et Biomédecine",
-                    description: "Développer des solutions d'IA pour améliorer le diagnostic médical, accélérer la découverte de médicaments et personnaliser les traitements.",
-                    icon: "🏥",
-                    color: "border-l-4 border-blue-500"
-                  },
-                  {
-                    title: "Recherche Scientifique",
-                    description: "Créer des outils pour accélérer la recherche, analyser des données complexes et faire des découvertes dans divers domaines scientifiques.",
-                    icon: "🔬",
-                    color: "border-l-4 border-purple-500"
-                  },
-                  {
-                    title: "Développement Durable",
-                    description: "Utiliser l'IA pour optimiser la consommation énergétique, prédire les changements climatiques et gérer efficacement les ressources naturelles.",
-                    icon: "🌱",
-                    color: "border-l-4 border-green-500"
-                  },
-                  {
-                    title: "Éducation et Formation",
-                    description: "Créer des systèmes d'apprentissage personnalisés et des assistants pédagogiques intelligents adaptés aux besoins de chaque apprenant.",
-                    icon: "📚",
-                    color: "border-l-4 border-amber-500"
-                  },
-                  {
-                    title: "Industrie et Innovation",
-                    description: "Optimiser les processus industriels, améliorer la maintenance prédictive et renforcer le contrôle qualité grâce à l'IA.",
-                    icon: "🏭",
-                    color: "border-l-4 border-red-500"
-                  },
-                  {
-                    title: "Finance et Économie",
-                    description: "Développer des systèmes intelligents pour l'analyse de risques, la détection de fraudes et les prédictions de marché.",
-                    icon: "💼",
-                    color: "border-l-4 border-cyan-500"
-                  }
-                ].map((app, i) => (
-                  <motion.div
-                    key={app.title}
-                    variants={fadeInUp}
-                    initial="initial"
-                    whileInView="animate"
-                    transition={{ ...transitionProps, delay: i * 0.1 }}
-                    viewport={{ once: true }}
-                    className={`p-6 bg-background/50 backdrop-blur-sm rounded-lg shadow-sm hover:shadow-md transition-all ${app.color}`}
-                  >
-                    <div className="text-4xl mb-4">{app.icon}</div>
-                    <h3 className="text-xl font-semibold mb-3">{app.title}</h3>
-                    <p className="text-muted-foreground">{app.description}</p>
-                  </motion.div>
-                ))}
-              </div>
-            </div>
-          </section>
-
-          {/* Call to Action */}
-          <section className="py-16 bg-muted/5 border-y">
-            <div className="container px-4 mx-auto">
-              <div className="text-center max-w-2xl mx-auto">
-                <h2 className="text-2xl md:text-3xl font-bold mb-4">Un projet en tête ?</h2>
-                <p className="text-muted-foreground mb-8">
-                  Nous développons des solutions d'IA pour résoudre des problèmes concrets. Parlons de votre projet et de comment l'IA peut vous aider.
-                </p>
-                <div className="flex flex-wrap justify-center gap-4">
-                  <Button size="lg" asChild>
-                    <Link to="/contact">
-                      Nous contacter
-                      <ArrowRight className="ml-2 h-4 w-4" />
-                    </Link>
-                  </Button>
-                  <Button variant="outline" size="lg" asChild>
-                    <Link to="/about">
-                      En savoir plus
-                    </Link>
-                  </Button>
+                <div className="relative rounded-2xl overflow-hidden shadow-2xl shadow-blue-500/20">
+                  <img
+                    src="/images/applications-grid.png"
+                    alt="Applications IA - Sant\u00e9, \u00c9ducation, Environnement, Recherche"
+                    className="w-full h-auto rounded-2xl"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-background/40 via-transparent to-transparent rounded-2xl" />
                 </div>
+              </motion.div>
+            </div>
+          </div>
+        </section>
+
+        {/* Applications Domains */}
+        <section className="py-24 bg-muted/5">
+          <div className="container px-4 mx-auto">
+            <motion.div
+              className="text-center max-w-3xl mx-auto mb-16"
+              variants={fadeInUp}
+              initial="initial"
+              whileInView="animate"
+              transition={transitionProps}
+              viewport={{ once: true }}
+            >
+              <h2 className="text-3xl md:text-4xl font-bold mb-6">Domaines d'application visés</h2>
+              <p className="text-muted-foreground text-lg">
+                Voici les secteurs dans lesquels nous envisageons d'appliquer l'intelligence artificielle pour créer des solutions innovantes.
+              </p>
+            </motion.div>
+
+            <div className="grid md:grid-cols-2 gap-8 mt-16">
+              {[
+                {
+                  title: "Santé et Biomédecine",
+                  description: "Développer des solutions d'IA pour améliorer le diagnostic médical, accélérer la découverte de médicaments et personnaliser les traitements.",
+                  icon: "🏥",
+                  color: "border-l-4 border-blue-500"
+                },
+                {
+                  title: "Recherche Scientifique",
+                  description: "Créer des outils pour accélérer la recherche, analyser des données complexes et faire des découvertes dans divers domaines scientifiques.",
+                  icon: "🔬",
+                  color: "border-l-4 border-purple-500"
+                },
+                {
+                  title: "Développement Durable",
+                  description: "Utiliser l'IA pour optimiser la consommation énergétique, prédire les changements climatiques et gérer efficacement les ressources naturelles.",
+                  icon: "🌱",
+                  color: "border-l-4 border-green-500"
+                },
+                {
+                  title: "Éducation et Formation",
+                  description: "Créer des systèmes d'apprentissage personnalisés et des assistants pédagogiques intelligents adaptés aux besoins de chaque apprenant.",
+                  icon: "📚",
+                  color: "border-l-4 border-amber-500"
+                },
+                {
+                  title: "Industrie et Innovation",
+                  description: "Optimiser les processus industriels, améliorer la maintenance prédictive et renforcer le contrôle qualité grâce à l'IA.",
+                  icon: "🏭",
+                  color: "border-l-4 border-red-500"
+                },
+                {
+                  title: "Finance et Économie",
+                  description: "Développer des systèmes intelligents pour l'analyse de risques, la détection de fraudes et les prédictions de marché.",
+                  icon: "💼",
+                  color: "border-l-4 border-cyan-500"
+                }
+              ].map((app, i) => (
+                <motion.div
+                  key={app.title}
+                  variants={fadeInUp}
+                  initial="initial"
+                  whileInView="animate"
+                  transition={{ ...transitionProps, delay: i * 0.1 }}
+                  viewport={{ once: true }}
+                  className={`p-6 bg-background/50 backdrop-blur-sm rounded-lg shadow-sm hover:shadow-md transition-all ${app.color}`}
+                >
+                  <div className="text-4xl mb-4">{app.icon}</div>
+                  <h3 className="text-xl font-semibold mb-3">{app.title}</h3>
+                  <p className="text-muted-foreground">{app.description}</p>
+                </motion.div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Call to Action */}
+        <section className="py-16 bg-muted/5 border-y">
+          <div className="container px-4 mx-auto">
+            <div className="text-center max-w-2xl mx-auto">
+              <h2 className="text-2xl md:text-3xl font-bold mb-4">Un projet en tête ?</h2>
+              <p className="text-muted-foreground mb-8">
+                Nous développons des solutions d'IA pour résoudre des problèmes concrets. Parlons de votre projet et de comment l'IA peut vous aider.
+              </p>
+              <div className="flex flex-wrap justify-center gap-4">
+                <Button size="lg" asChild>
+                  <Link to="/contact">
+                    Nous contacter
+                    <ArrowRight className="ml-2 h-4 w-4" />
+                  </Link>
+                </Button>
+                <Button variant="outline" size="lg" asChild>
+                  <Link to="/about">
+                    En savoir plus
+                  </Link>
+                </Button>
               </div>
             </div>
-          </section>
-        </main>
+          </div>
+        </section>
+      </main>
     </div>
   );
 };
